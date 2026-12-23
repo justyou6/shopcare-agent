@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopCare · 电商售后智能客服 Agent</title>
+  <style>
+    :root {
+      --bg: #f2f7f6;
+      --ink: #142b2a;
+      --muted: #5b7471;
+      --line: #d5e4e1;
+      --card: #ffffff;
+      --teal: #0f4c4a;
+      --teal-2: #127a70;
+      --mint: #e5f5f0;
+      --amber: #9a620b;
+      --amber-bg: #fff3d9;
+      --red: #a83232;
+      --red-bg: #fdeaea;
+      --green: #15734d;
+      --green-bg: #e7f6ed;
+      --blue: #285699;
+      --blue-bg: #eaf1ff;
+      --shadow: 0 12px 30px rgba(15, 76, 74, .08);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 460px at 0% 0%, #d8f2eb 0, rgba(216, 242, 235, 0) 72%),
+        radial-gradient(900px 450px at 100% 0%, #e1eafd 0, rgba(225, 234, 253, 0) 70%),
+        var(--bg);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 20px 32px; }
+    header.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 15px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #0f4c4a, #16a085); display: grid; place-items: center; color: white; font-weight: 800; font-size: 18px; box-shadow: 0 8px 18px rgba(18, 122, 112, .22); }
+    .brand h1 { margin: 0; font-size: 23px; letter-spacing: -.3px; line-height: 1.2; }
+    .brand small { display: block; color: var(--muted); font-size: 12.5px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; font-size: 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.76); color: var(--muted); font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9aacae; display: inline-block; }
+    .dot.ok { background: #1fa174; box-shadow: 0 0 0 4px rgba(31,161,116,.12); }
+    .sub-hero { background: linear-gradient(135deg, #0f4c4a, #116b64 55%, #167f8e); color: #fff; border-radius: 18px; padding: 16px 21px; display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; box-shadow: var(--shadow); margin-bottom: 16px; font-size: 13px; }
+    .sub-hero b { font-size: 16px; display: block; margin-bottom: 2px; }
+    .sub-hero .stats { display: flex; gap: 22px; flex-wrap: wrap; }
+    .sub-hero .stats div { text-align: center; }
+    .sub-hero .stats strong { display: block; font-size: 18px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(330px, .78fr); gap: 16px; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 14px rgba(15,76,74,.035); }
+    .chat-card { display: flex; flex-direction: column; height: 720px; overflow: hidden; }
+    .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 17px; border-bottom: 1px solid var(--line); }
+    .chat-head h2 { margin: 0; font-size: 16px; }
+    .chat-head .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .btn { border: 0; border-radius: 9px; padding: 8px 13px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: opacity .15s, transform .1s; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-ghost { background: #edf5f3; color: #245d58; border: 1px solid #d6e7e3; }
+    .btn-primary { background: linear-gradient(135deg, #0f4c4a, #11786f); color: white; }
+    .btn-approve { background: #1b8a62; color: #fff; padding: 5px 10px; font-size: 12px; }
+    .btn-reject { background: #fdeaea; color: #a83232; border: 1px solid #f4caca; padding: 5px 10px; font-size: 12px; }
+    .messages { flex: 1; overflow-y: auto; padding: 16px 17px 6px; scroll-behavior: smooth; }
+    .msg { display: flex; gap: 9px; margin-bottom: 14px; }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; font-weight: 800; flex: 0 0 auto; color: #fff; background: #1b8a7c; }
+    .msg.user .avatar { background: #315a89; }
+    .body-col { max-width: 86%; display: flex; flex-direction: column; }
+    .msg.user .body-col { align-items: flex-end; }
+    .bubble { border-radius: 13px; padding: 9px 12px; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; background: #f2fbf8; border: 1px solid #d9eee8; }
+    .msg.user .bubble { background: #153f68; color: #f5f9ff; border-color: transparent; }
+    .msg.error .bubble { background: #fdecec; border-color: #f3c1c1; color: #8f2727; }
+    .trace { margin-top: 5px; font-size: 11px; color: var(--muted); display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .chip { background: #eff6f6; border: 1px solid #d7e7e4; border-radius: 999px; padding: 2px 7px; font-size: 10.5px; color: #37645f; }
+    .chip.handoff { background: #edf2ff; border-color: #d3dff8; color: #35568e; }
+    .chip.pending { background: #fff3d9; border-color: #f0d49b; color: #87580a; }
+    .tool-details { width: 100%; margin-top: 4px; }
+    .tool-details summary { cursor: pointer; color: #3e6661; font-size: 11px; }
+    .tool-line { margin: 3px 0 0 10px; font-family: "Cascadia Code", Consolas, monospace; font-size: 10.5px; color: #476563; word-break: break-all; }
+    .typing .bubble { letter-spacing: 2px; color: #46736b; }
+    .composer { border-top: 1px solid var(--line); padding: 11px 15px 14px; background: #fbfefd; }
+    .suggestions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+    .suggestion { cursor: pointer; border: 1px solid #d4e7e2; background: #f2faf8; color: #32625b; border-radius: 8px; font: inherit; font-size: 11.5px; padding: 5px 8px; text-align: left; }
+    .suggestion:hover { background: #e2f4ef; border-color: #99c9bd; }
+    .input-row { display: flex; gap: 9px; align-items: flex-end; }
+    textarea#input { flex: 1; min-height: 46px; max-height: 120px; resize: vertical; border: 1px solid #c9ddd8; border-radius: 11px; background: #fff; padding: 10px 12px; font: inherit; font-size: 13.5px; outline: none; }
+    textarea#input:focus { border-color: #4ca999; box-shadow: 0 0 0 3px rgba(28,138,120,.1); }
+    .send-btn { padding: 10px 17px; font-size: 13.5px; }
+    .composer .hint { margin-top: 7px; color: var(--muted); font-size: 11px; }
+    .side { display: flex; flex-direction: column; gap: 14px; }
+    .side-card { padding: 15px 16px; }
+    .side-card h3 { margin: 0 0 3px; font-size: 15px; }
+    .side-card .sub { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
+    .order-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; padding-right: 2px; }
+    .order-item { border: 1px solid #dcebe8; background: #fbfefd; border-radius: 10px; padding: 7px 9px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; }
+    .order-item:hover { background: #effaf7; border-color: #a5d2c7; }
+    .order-main { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; }
+    .order-meta { color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; gap: 8px; }
+    .status { display: inline-block; border-radius: 5px; font-size: 10.5px; padding: 1px 6px; font-weight: 700; }
+    .status.delivered { background: var(--green-bg); color: var(--green); }
+    .status.shipped { background: var(--blue-bg); color: var(--blue); }
+    .status.paid { background: var(--amber-bg); color: var(--amber); }
+    .refund-list { display: flex; flex-direction: column; gap: 7px; max-height: 230px; overflow-y: auto; }
+    .refund-item { border: 1px solid #dcebe8; border-radius: 10px; padding: 8px 9px; background: #fcfefe; font-size: 12px; }
+    .refund-top { display: flex; justify-content: space-between; align-items: center; gap: 7px; margin-bottom: 3px; }
+    .refund-amount { font-weight: 800; color: #194d47; }
+    .refund-detail { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .refund-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .refund-status { border-radius: 999px; font-size: 10px; padding: 1px 7px; font-weight: 700; }
+    .refund-status.pending { background: var(--amber-bg); color: var(--amber); }
+    .refund-status.approved { background: var(--green-bg); color: var(--green); }
+    .refund-status.rejected { background: var(--red-bg); color: var(--red); }
+    .empty { color: var(--muted); font-size: 12px; padding: 8px 3px; }
+    .eval-box { font-size: 12px; color: #365c58; }
+    .eval-box strong { color: #153e3b; }
+    .toast { position: fixed; right: 20px; bottom: 20px; background: #153f3b; color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 12.5px; box-shadow: 0 8px 20px rgba(0,0,0,.18); opacity: 0; transform: translateY(6px); transition: .2s; pointer-events: none; max-width: 340px; z-index: 10; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    footer { color: #657c79; font-size: 11.5px; text-align: center; margin-top: 18px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .chat-card { height: 640px; } .wrap { padding: 15px 12px 26px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">SC</div>
+      <div>
+        <h1>ShopCare <span class="pill" style="font-size:10.5px;vertical-align:2px">MVP · 本地演示</span></h1>
+        <small>电商售后多 Agent 智能客服 · 会查订单、懂政策、知道什么时候等人工审批</small>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="pill"><span id="healthDot" class="dot"></span><span id="healthText">检查服务中…</span></span>
+      <span class="pill" id="modelPill">model: …</span>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div><b>一个只读咨询 + 有审批边界的售后 Agent</b>
+      查物流、算退货资格、检索售后政策；退款申请只会进入待审批队列，必须人工批准才会更新本地 mock 状态。</div>
+    <div class="stats">
+      <div><strong id="statOrders">—</strong>mock 订单</div>
+      <div><strong id="statKb">—</strong>政策文档</div>
+      <div><strong id="statPending">—</strong>待审批退款</div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="card chat-card">
+      <div class="chat-head">
+        <div>
+          <h2>和 ShopCare 对话</h2>
+          <div class="meta">会话 <span id="sessionLabel">新会话</span> · 多轮对话自动记住上下文</div>
+        </div>
+        <button class="btn btn-ghost" id="newChatBtn">＋ 新对话</button>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="composer">
+        <div class="suggestions" id="suggestions"></div>
+        <div class="input-row">
+          <textarea id="input" rows="1" placeholder="例如：订单 ORD-20261222-004 的物流到哪了？"></textarea>
+          <button class="btn btn-primary send-btn" id="sendBtn">发送</button>
+        </div>
+        <div class="hint">Enter 发送，Shift+Enter 换行 · 所有退款只写本地 mock 数据，不会发生真实支付。</div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card side-card">
+        <h3>演示订单</h3>
+        <p class="sub">点击一个订单可填入查询提示（数据全部虚构）</p>
+        <div class="order-list" id="ordersList"><div class="empty">加载中…</div></div>
+      </section>
+
+      <section class="card side-card">
+        <h3>退款审批台</h3>
+        <p class="sub">Agent 不能直接退款；必须由人在这里批准或拒绝</p>
+        <div class="refund-list" id="refundsList"><div class="empty">加载中…</div></div>
+      </section>
+
+      <section class="card side-card">
+        <h3>快速评测</h3>
+        <div class="eval-box" id="evalBox">评测数据加载中…</div>
+      </section>
+    </aside>
+  </div>
+
+  <footer>ShopCare MVP · 全部为虚构演示数据 · 不连接真实支付 / 物流 / 客户数据 · 多 Agent (Handoffs) + Sessions + 政策 RAG + 工具调用 + 人工审批</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let sessionId = null;
+let busy = false;
+let toastTimer = null;
+
+const SUGGESTIONS = [
+  '我买的无线蓝牙耳机已经拆封了，还能七天无理由退货吗？',
+  '查一下订单 ORD-20261222-004 的物流。',
+  '我想退掉订单 ORD-20261219-002，不想要了，帮我申请退款。',
+  '订单 ORD-20261222-001 有质量问题，怎么处理？',
+  '退款申请提交后多久能到账？'
+];
+
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  let data = null;
+  try { data = await r.json(); } catch (e) { data = null; }
+  if (!r.ok) throw new Error((data && (data.detail || data.message)) || ('HTTP ' + r.status));
+  return data;
+}
+
+function scrollToBottom() { $('messages').scrollTop = $('messages').scrollHeight; }
+
+function addMessage(role, text, trace) {
+  const row = document.createElement('div');
+  row.className = 'msg ' + role;
+  const av = document.createElement('div'); av.className = 'avatar';
+  av.textContent = role === 'user' ? '我' : 'SC';
+  const col = document.createElement('div'); col.className = 'body-col';
+  const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text;
+  col.appendChild(bubble);
+  if (trace) col.appendChild(buildTrace(trace));
+  row.appendChild(av); row.appendChild(col);
+  $('messages').appendChild(row); scrollToBottom();
+  return row;
+}
+
+function buildTrace(t) {
+  const wrap = document.createElement('div'); wrap.className = 'trace';
+  (t.handoffs || []).forEach(h => { const c = document.createElement('span'); c.className = 'chip handoff'; c.textContent = '↪ ' + h; wrap.appendChild(c); });
+  (t.pending_refunds || []).forEach(p => { const c = document.createElement('span'); c.className = 'chip pending'; c.textContent = '待审批退款 #' + p.id; wrap.appendChild(c); });
+  if (t.latency_ms != null) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = Math.round(t.latency_ms) + ' ms'; wrap.appendChild(c); }
+  if (t.usage && t.usage.total_tokens) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = t.usage.total_tokens + ' tokens · ' + (t.usage.requests || '?') + ' 次模型请求'; wrap.appendChild(c); }
+  const tools = t.tool_calls || [];
+  if (tools.length) {
+    const d = document.createElement('details'); d.className = 'tool-details';
+    const s = document.createElement('summary'); s.textContent = '工具调用 (' + tools.length + ')'; d.appendChild(s);
+    tools.forEach(tc => {
+      const line = document.createElement('div'); line.className = 'tool-line';
+      const args = JSON.stringify(tc.arguments || {});
+      line.textContent = '› ' + tc.tool + ' ' + args + (tc.result_summary ? '  →  ' + JSON.stringify(tc.result_summary) : '');
+      d.appendChild(line);
+    });
+    wrap.appendChild(d);
+  }
+  return wrap;
+}
+
+function addWelcome() {
+  addMessage('assistant', '你好，我是 ShopCare 售后客服。可以帮你查订单和物流、解释退换货政策、判断退款资格。\n如果你要申请退款，我会先检查条件；提交后需要人工审批，不会自动退款。你可以点上面的例子试试。');
+}
+
+function newChat() {
+  sessionId = null;
+  $('messages').innerHTML = '';
+  $('sessionLabel').textContent = '新会话';
+  addWelcome();
+  $('input').focus();
+}
+
+async function sendMessage() {
+  if (busy) return;
+  const text = $('input').value.trim();
+  if (!text) return;
+  busy = true; $('sendBtn').disabled = true;
+  addMessage('user', text);
+  $('input').value = '';
+  const typing = addMessage('assistant', '正在处理…'); typing.classList.add('typing');
+  try {
+    const data = await api('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, session_id: sessionId }) });
+    typing.remove();
+    sessionId = data.session_id;
+    $('sessionLabel').textContent = sessionId;
+    addMessage('assistant', data.reply, data);
+    if ((data.pending_refunds || []).length) toast('退款申请已进入待审批队列，去右侧审批台处理。');
+    loadRefunds(); loadStats();
+  } catch (e) {
+    typing.remove();
+    addMessage('error', '请求失败：' + e.message);
+  } finally {
+    busy = false; $('sendBtn').disabled = false; $('input').focus();
+  }
+}
+
+async function loadHealth() {
+  try {
+    const d = await api('/api/health');
+    $('healthDot').className = 'dot ' + (d.api_key_configured ? 'ok' : '');
+    $('healthText').textContent = d.api_key_configured ? 'API 已配置 · 服务正常' : 'API Key 未配置';
+    $('modelPill').textContent = 'model: ' + d.model;
+    $('statOrders').textContent = d.stats.orders;
+    $('statKb').textContent = d.kb.articles;
+    $('statPending').textContent = d.stats.pending_refunds;
+  } catch (e) { $('healthText').textContent = '服务不可用'; }
+}
+async function loadStats() { try { const d = await api('/api/health'); $('statPending').textContent = d.stats.pending_refunds; } catch (e) {} }
+
+async function loadOrders() {
+  try {
+    const d = await api('/api/orders');
+    const box = $('ordersList'); box.innerHTML = '';
+    d.orders.forEach(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'order-item';
+      b.title = '点击填入查询';
+      const main = document.createElement('div'); main.className = 'order-main';
+      const left = document.createElement('span'); left.textContent = o.product + ' · ' + o.order_id;
+      const st = document.createElement('span'); st.className = 'status ' + o.status;
+      st.textContent = {delivered:'已签收', shipped:'运输中', paid:'待发货'}[o.status] || o.status;
+      main.appendChild(left); main.appendChild(st);
+      const meta = document.createElement('div'); meta.className = 'order-meta';
+      const mm = document.createElement('span'); mm.textContent = '¥' + Number(o.amount).toFixed(2) + ' · ' + o.category + (o.opened ? ' · 已拆封' : '');
+      const dt = document.createElement('span'); dt.textContent = o.delivered_at ? '签收 ' + o.delivered_at : (o.ordered_at ? '下单 ' + o.ordered_at : '');
+      meta.appendChild(mm); meta.appendChild(dt); b.appendChild(main); b.appendChild(meta);
+      b.addEventListener('click', () => { $('input').value = '查一下订单 ' + o.order_id + ' 的物流。'; $('input').focus(); });
+      box.appendChild(b);
+    });
+  } catch (e) { $('ordersList').innerHTML = '<div class="empty">订单加载失败：' + e.message + '</div>'; }
+}
+
+async function loadRefunds() {
+  try {
+    const d = await api('/api/refunds');
+    const box = $('refundsList'); box.innerHTML = '';
+    if (!d.refunds.length) { box.innerHTML = '<div class="empty">还没有退款申请。让 Agent 提交一笔，或先试试退款样例。</div>'; return; }
+    d.refunds.slice(0, 10).forEach(p => {
+      const item = document.createElement('div'); item.className = 'refund-item';
+      const top = document.createElement('div'); top.className = 'refund-top';
+      const left = document.createElement('span'); left.className = 'refund-amount'; left.textContent = '#' + p.id + ' · ¥' + Number(p.amount).toFixed(2);
+      const st = document.createElement('span'); st.className = 'refund-status ' + p.status;
+      st.textContent = {pending:'待审批', approved:'已批准', rejected:'已拒绝'}[p.status] || p.status;
+      top.appendChild(left); top.appendChild(st); item.appendChild(top);
+      const detail = document.createElement('div'); detail.className = 'refund-detail';
+      detail.textContent = p.order_id + ' · ' + p.reason + (p.reviewer ? ' · 审核人 ' + p.reviewer : '');
+      item.appendChild(detail);
+      if (p.status === 'pending') {
+        const actions = document.createElement('div'); actions.className = 'refund-actions';
+        const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn btn-approve'; ok.textContent = '批准';
+        const no = document.createElement('button'); no.type = 'button'; no.className = 'btn btn-reject'; no.textContent = '拒绝';
+        const review = async (decision) => {
+          ok.disabled = true; no.disabled = true;
+          try { const r = await api('/api/refunds/' + p.id + '/review', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({decision: decision, reviewer: 'demo-reviewer', note: 'approved from demo UI'}) }); toast(r.message || '已处理'); loadRefunds(); loadStats(); }
+          catch (e) { toast('处理失败：' + e.message); ok.disabled = false; no.disabled = false; }
+        };
+        ok.addEventListener('click', () => review('approved')); no.addEventListener('click', () => review('rejected'));
+        actions.appendChild(ok); actions.appendChild(no); item.appendChild(actions);
+      } else {
+        const who = document.createElement('div'); who.className = 'refund-detail';
+        who.textContent = (p.reviewed_at ? '审核时间 ' + p.reviewed_at : '') + (p.review_note ? ' · 备注 ' + p.review_note : '');
+        if (who.textContent) item.appendChild(who);
+      }
+      box.appendChild(item);
+    });
+  } catch (e) { $('refundsList').innerHTML = '<div class="empty">退款列表加载失败：' + e.message + '</div>'; }
+}
+
+async function loadEval() {
+  try {
+    const d = await api('/api/eval-summary');
+    if (!d.available) { $('evalBox').textContent = '还没有评测结果。'; return; }
+    const ret = d.policy_retrieval || {}; const sc = d.scenarios || {};
+    const parts = [];
+    if (ret.n) parts.push('<strong>政策检索 Hit@3</strong>：' + (ret.hit_at_3 * 100).toFixed(1) + '%（' + ret.hits + '/' + ret.n + '）');
+    if (sc.total) parts.push('<strong>脚本化场景</strong>：' + sc.passed + '/' + sc.total + ' 通过');
+    if (d.generated_at) parts.push('生成时间：' + d.generated_at);
+    $('evalBox').innerHTML = parts.join('<br>') || '评测结果已生成';
+  } catch (e) { $('evalBox').textContent = '评测信息加载失败'; }
+}
+
+(function init() {
+  const box = $('suggestions');
+  SUGGESTIONS.forEach(text => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'suggestion';
+    b.textContent = text.length > 34 ? text.slice(0, 34) + '…' : text; b.title = text;
+    b.addEventListener('click', () => { $('input').value = text; $('input').focus(); });
+    box.appendChild(b);
+  });
+  addWelcome();
+  $('sendBtn').addEventListener('click', sendMessage);
+  $('newChatBtn').addEventListener('click', newChat);
+  $('input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+  loadHealth(); loadOrders(); loadRefunds(); loadEval();
+})();
+</script>
+</body>
+</html>

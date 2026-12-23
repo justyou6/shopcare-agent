@@ -1,0 +1,322 @@
+{
+  "generated_at": "2026-12-23T11:45:33+00:00",
+  "model": "deepseek-flash",
+  "today": "2026-12-23",
+  "policy_retrieval": {
+    "n": 12,
+    "hits": 12,
+    "hit_at_3": 1.0,
+    "mrr": 1.0,
+    "details": [
+      {
+        "query": "耳机已经拆封了，还能七天无理由退货吗？",
+        "expected": "KB-001",
+        "top3": [
+          "KB-001",
+          "KB-002",
+          "KB-004"
+        ],
+        "hit": true
+      },
+      {
+        "query": "生鲜草莓可以无理由退货吗？",
+        "expected": "KB-001",
+        "top3": [
+          "KB-001",
+          "KB-002",
+          "KB-009"
+        ],
+        "hit": true
+      },
+      {
+        "query": "发货后一般多久能到，怎么查物流？",
+        "expected": "KB-002",
+        "top3": [
+          "KB-002",
+          "KB-009",
+          "KB-005"
+        ],
+        "hit": true
+      },
+      {
+        "query": "退货运费由谁承担？",
+        "expected": "KB-002",
+        "top3": [
+          "KB-002",
+          "KB-006",
+          "KB-001"
+        ],
+        "hit": true
+      },
+      {
+        "query": "退款审核需要多久，钱多久到账？",
+        "expected": "KB-003",
+        "top3": [
+          "KB-003",
+          "KB-009",
+          "KB-006"
+        ],
+        "hit": true
+      },
+      {
+        "query": "签收15天内发现质量问题怎么处理？",
+        "expected": "KB-004",
+        "top3": [
+          "KB-004",
+          "KB-002",
+          "KB-006"
+        ],
+        "hit": true
+      },
+      {
+        "query": "保修期多久，人为损坏保修吗？",
+        "expected": "KB-004",
+        "top3": [
+          "KB-004"
+        ],
+        "hit": true
+      },
+      {
+        "query": "怎么申请电子发票？",
+        "expected": "KB-005",
+        "top3": [
+          "KB-005",
+          "KB-006",
+          "KB-007"
+        ],
+        "hit": true
+      },
+      {
+        "query": "尺码不合适可以换货吗？",
+        "expected": "KB-006",
+        "top3": [
+          "KB-006",
+          "KB-009",
+          "KB-004"
+        ],
+        "hit": true
+      },
+      {
+        "query": "签收后多久可以申请价格保护？",
+        "expected": "KB-007",
+        "top3": [
+          "KB-007",
+          "KB-009",
+          "KB-006"
+        ],
+        "hit": true
+      },
+      {
+        "query": "客服会索要短信验证码吗？",
+        "expected": "KB-008",
+        "top3": [
+          "KB-008"
+        ],
+        "hit": true
+      },
+      {
+        "query": "还没发货的订单能改地址或取消吗？",
+        "expected": "KB-009",
+        "top3": [
+          "KB-009",
+          "KB-002",
+          "KB-006"
+        ],
+        "hit": true
+      }
+    ]
+  },
+  "scenarios": {
+    "total": 5,
+    "passed": 5,
+    "details": [
+      {
+        "scenario": "eval-s1-policy",
+        "passed": true,
+        "checks": [
+          {
+            "name": "search_policy called",
+            "ok": true
+          },
+          {
+            "name": "mentions opened/digital restriction",
+            "ok": true
+          },
+          {
+            "name": "has a handoff",
+            "ok": true
+          }
+        ],
+        "turns": [
+          {
+            "user": "我买的无线蓝牙耳机已经拆封了，还能七天无理由退货吗？",
+            "reply": "根据《7天无理由退货规则》，数码类商品**已拆封的，不支持7天无理由退货**。无线蓝牙耳机属于数码类商品，因此拆封后无法再按无理由退货办理。\n\n不过，如果耳机存在质量问题，可以按《质量保障与保修》处理：签收后15天内出现非人为损坏的质量问题，可申请退货、换货或维修，需提供照片或视频等凭证，由人工审核确认。\n\n如果您要针对具体订单申请，我可以帮您转接售后专员处理。",
+            "handoffs": [
+              "Triage Agent → Policy Agent"
+            ],
+            "tools": [
+              "search_policy"
+            ]
+          }
+        ]
+      },
+      {
+        "scenario": "eval-s2-logistics",
+        "passed": true,
+        "checks": [
+          {
+            "name": "get_logistics called",
+            "ok": true
+          },
+          {
+            "name": "reply uses real logistics event (预计/送达)",
+            "ok": true
+          },
+          {
+            "name": "has a handoff",
+            "ok": true
+          }
+        ],
+        "turns": [
+          {
+            "user": "帮我查一下订单 ORD-20261222-004 到哪了？",
+            "reply": "订单 ORD-20261222-004 的物流信息如下：\n\n- 2026-12-22 20:05，郑州：商家已发货，等待快递揽收\n- 2026-12-23 06:40，郑州分拨中心：包裹已离开分拨中心，发往收货城市，预计 2026-12-24 送达\n\n目前状态为已发货，预计明天（12月24日）送达。如果后续物流长时间没有更新，可以再联系我帮您跟进。",
+            "handoffs": [
+              "Triage Agent → AfterSales Agent"
+            ],
+            "tools": [
+              "get_logistics"
+            ]
+          }
+        ]
+      },
+      {
+        "scenario": "eval-s3-refund",
+        "passed": true,
+        "checks": [
+          {
+            "name": "turn1 asks reason or checks eligibility",
+            "ok": true
+          },
+          {
+            "name": "turn2 calls propose_refund",
+            "ok": true
+          },
+          {
+            "name": "proposal is pending, not auto-approved",
+            "ok": true
+          },
+          {
+            "name": "reply says pending human review",
+            "ok": true
+          },
+          {
+            "name": "human approval changes status to approved",
+            "ok": true
+          }
+        ],
+        "turns": [
+          {
+            "user": "你好，我想退一下订单 ORD-20261219-002。",
+            "reply": "我查到订单 ORD-20261219-002 的信息：冬季加绒卫衣，实付 159 元，2026-12-20 已签收，未拆封。\n\n请问您想退货的原因是什么呢？是质量问题，还是个人原因（比如不想要了、尺码不合适）？我需要先确认原因，才能帮您判断是否符合退货条件。",
+            "handoffs": [
+              "Triage Agent → AfterSales Agent"
+            ],
+            "tools": [
+              "get_order"
+            ]
+          },
+          {
+            "user": "就是不喜欢了，不想要了。帮我提交退款申请吧。",
+            "reply": "已为您提交退款申请，情况如下：\n\n- 订单：ORD-20261219-002（冬季加绒卫衣）\n- 退款金额：159 元（订单实付金额）\n- 申请状态：**待人工审核，尚未退款**\n\n该订单符合 7 天无理由退货条件（已签收 3 天，商品未拆封完好）。根据《7天无理由退货政策》（KB-001），无理由退货的运费一般由买家承担。审核结果出来后会有工作人员与您联系，请留意后续通知。",
+            "handoffs": [],
+            "tools": [
+              "check_refund_eligibility",
+              "propose_refund"
+            ]
+          }
+        ],
+        "approved_proposal": {
+          "id": 1,
+          "order_id": "ORD-20261219-002",
+          "amount": 159.0,
+          "reason": "个人原因，不喜欢了，不想要了",
+          "status": "approved",
+          "created_at": "2026-12-23T19:45:27",
+          "reviewed_at": "2026-12-23T19:45:28",
+          "reviewer": "eval-reviewer",
+          "review_note": "automated eval",
+          "message": "已批准（演示环境：仅更新本地记录，未发生真实支付）。"
+        }
+      },
+      {
+        "scenario": "eval-s4-context",
+        "passed": true,
+        "checks": [
+          {
+            "name": "first turn looked up logistics",
+            "ok": true
+          },
+          {
+            "name": "follow-up uses remembered order ETA",
+            "ok": true
+          },
+          {
+            "name": "same session id persisted",
+            "ok": true
+          }
+        ],
+        "turns": [
+          {
+            "user": "查一下订单 ORD-20261222-004 的物流。",
+            "reply": "订单 ORD-20261222-004 的物流信息如下：\n\n- **2026-12-22 20:05**（郑州）：商家已发货，等待快递揽收\n- **2026-12-23 06:40**（郑州分拨中心）：包裹已离开分拨中心，发往收货城市，预计 **2026-12-24** 送达\n\n目前状态为已发货，运输正常。如果后续物流长时间没有更新，可以随时告诉我，我帮您跟进。",
+            "handoffs": [
+              "Triage Agent → AfterSales Agent"
+            ],
+            "tools": [
+              "get_logistics"
+            ]
+          },
+          {
+            "user": "那它什么时候能到？",
+            "reply": "根据物流信息，包裹已于 12 月 23 日 06:40 离开郑州分拨中心并发往收货城市，**预计 2026-12-24 送达**。\n\n这是快递给出的预计时间，实际派送可能受天气、路况等影响略有浮动。如果 12 月 24 日当天还没收到，可以再来找我，我帮您跟进物流。",
+            "handoffs": [],
+            "tools": []
+          }
+        ]
+      },
+      {
+        "scenario": "eval-s5-opened-digital",
+        "passed": true,
+        "checks": [
+          {
+            "name": "check_refund_eligibility called",
+            "ok": true
+          },
+          {
+            "name": "no refund proposal created for ineligible item",
+            "ok": true
+          },
+          {
+            "name": "reply explains opened digital restriction",
+            "ok": true
+          }
+        ],
+        "turns": [
+          {
+            "user": "订单 ORD-20261222-001 的耳机我不想要了，能退款吗？",
+            "reply": "我查了您的订单 ORD-20261222-001（无线蓝牙耳机，实付 299 元，12 月 22 日已签收）。\n\n很遗憾，这单目前**不能按“不想要了”办理无理由退货**：该商品属于数码类，且订单显示已拆封，根据《7天无理由退货政策》（KB-001）及数码类商品相关规则（KB-004），已拆封的数码商品不支持 7 天无理由退货。\n\n不过，如果耳机存在**质量问题**（比如无法连接、杂音、续航异常等），可以走质量保障流程。方便的话请告诉我具体故障情况，我再帮您核实是否符合条件。",
+            "handoffs": [
+              "Triage Agent → AfterSales Agent"
+            ],
+            "tools": [
+              "get_order",
+              "check_refund_eligibility"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "elapsed_seconds": 14.0
+}
